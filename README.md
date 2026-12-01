@@ -20,18 +20,19 @@ else count <= count;                // holds present value
 
 ## Design / RTL Program
 
-
+module up_counter (    input  wire       clk,    // clock    input  wire       rst,    // asynchronous active-high reset    input  wire       en,     // count enable    output reg  [3:0] count   // 4-bit count output );    always @(posedge clk or posedge rst) begin        if (rst)            count <= 4'b0000;        else if (en)            count <= count + 1'b1;   // increment, wraps 1111 -> 0000        else            count <= count;          // hold    end endmodule
 
 ## Testbench Program
 
 
-
+module tb7;    reg  clk, rst, en;    wire [3:0] count;     // Instantiate the up-counter    up_counter uut (        .clk(clk),        .rst(rst),        .en(en),        .count(count)    );     // ---- Clock generation: 10 time-unit period ----    initial clk = 0;    always #5 clk = ~clk;     initial begin        // ---- VCD dump setup ----        $dumpfile("up_counter.vcd");   // name of the VCD file to be generated        $dumpvars(0, tb7);               // dump all signals in this testbench hierarchy         $monitor("Time=%0t rst=%b clk=%b en=%b | count=%b (%0d)",                  $time, rst, clk, en, count, count);         // ---- Apply asynchronous reset ----        rst = 1; en = 0;        #7  rst = 0;         // ---- Disable counting: count should hold at 0 ----        @(negedge clk);        @(negedge clk);         // ---- Enable counting and let it run past overflow ----        en = 1;        repeat (18) @(negedge clk);   // 18 clocks: 4-bit count wraps around once         // ---- Disable again and confirm the count holds ----        en = 0;        @(negedge clk);        @(negedge clk); State transition (en = 1, rst = 0 unless noted) STEP 1 – Open Terminal Open a terminal in the experiment folder. STEP 2 – Load Synopsys Environment source /synopsys/start.sh STEP 3 – Compile Using VCS vcs up_counter.v tb.v -full64 If compilation is successful, VCS generates the simulation executable: simv STEP 4 – Run Simulation ./simv The terminal displays the reset, clock, enable and the resulting count value (in binary and decimal) at every change (via $monitor). A VCD waveform file is also generated: up_counter.vcd STEP 5 – Open DVE dve -full64 Other option: dve -full64 & A DVE environment will open. In DVE: ● Open the testbench hierarchy.        // ---- Apply reset again mid-simulation ----        rst = 1;        @(negedge clk);        rst = 0; en = 1;        repeat (3) @(negedge clk);         #20 $finish;    end endmodule
 
 ## Operation / Truth Table
 
 State transition (en = 1, rst = 0 unless noted)
 
-<img width="406" height="205" alt="image" src="https://github.com/user-attachments/assets/f67141a6-9926-4baa-b4fc-af002e8f4824" />
+<img width="847" height="460" alt="image" src="https://github.com/user-attachments/assets/2bf36e8d-409c-48c3-a2e9-9de38d94dc8a" />
+
 
 ## Simulation Procedure
 
@@ -89,7 +90,8 @@ The design was compiled and simulated using Synopsys VCS, and the functionality 
 
 ## Output
 
-<img width="876" height="382" alt="image" src="https://github.com/user-attachments/assets/d866dffd-668b-4a87-8b70-91086de95832" />
+<img width="1166" height="620" alt="image" src="https://github.com/user-attachments/assets/4db23d66-bfbb-4a8a-8d93-533e028e4d2e" />
+
 
 
 ## Viva-Voce Questions
